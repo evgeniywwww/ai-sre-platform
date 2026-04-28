@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Request
 from ai_decision import decide
+from policy import apply_policy
 #from action import run_action
 
 app = FastAPI()
@@ -9,12 +10,24 @@ async def receive_alert(request: Request):
     data = await request.json()
     alert = data["alerts"][0]
     event = build_event(alert)
+
+    # 1. AI
     decision = decide(event)
+
+    # 2. POLICY
+    safe_decision = apply_policy(event, decision)
+
+    # 3. ACTION
+
 
     print(f"[ALERT] {data}")
     print(f"[EVENT] {event}")
-    print(f"[DECISION] {decision}")
-    return decision
+    print(f"[CHECKED DECISION] {safe_decision}")
+
+    return {
+        "decision": decision,
+        "safe_decision": safe_decision,
+    }
 
 def build_event(alert):
     labels = alert.get("labels", {})
@@ -29,6 +42,9 @@ def build_event(alert):
         "resource_state": annotations.get("resource_state"),
         "cpu_usage": float(annotations.get("cpu_usage", 0)),
         "memory_usage": float(annotations.get("memory_usage", 0)),
+        "cpu_limit": annotations.get("cpu_limit"),
+        "memory_limit": annotations.get("memory_limit"),
+        "pvc_size": annotations.get("pvc_size"),
         "current_replicas": int(annotations.get("current_replicas", 1)),
 
         "severity": labels.get("severity"),
@@ -36,9 +52,6 @@ def build_event(alert):
     }
 
     return event
-
-#    run_action(name, container, decision)
-#    return decision
 
 # CLI режим (для тестов)
 #if __name__ == "__main__":
