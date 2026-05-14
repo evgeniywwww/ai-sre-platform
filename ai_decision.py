@@ -1,5 +1,11 @@
 import json
+import logging
+
 from openai import OpenAI
+
+logger = logging.getLogger(__name__)
+
+DEBUG_AI_RESPONSES = False
 
 client = OpenAI()
 
@@ -98,6 +104,7 @@ def decide(event):
 
     content = response.choices[0].message.content
 
-    print("[AI RAW]", content)
+    if DEBUG_AI_RESPONSES:
+        logger.debug(json.dumps({"event": "ai_raw_response", "content": content}))
 
     return json.loads(content)
