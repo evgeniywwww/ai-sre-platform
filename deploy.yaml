@@ -30,6 +30,7 @@ spec:
         persistentVolumeClaim:
           claimName: demo-pvc
 
+
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
